@@ -18,6 +18,7 @@ This file is the **single source of truth** for the project's state, architectur
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
+- Docs (2026-12-16): Sections 1, 10 and 12 reworded to name no coding assistant or editor vendor; the tool-folder patterns now live only in `.gitignore`
 - Row Level Security (2026-12-16): enabled on all 7 public tables through migration `enable_rls_on_public_pos_tables`, with no policies. The `anon` and `authenticated` roles now read 0 rows and cannot write. `pos-web` connects as `postgres`, which bypasses RLS, so the app is unaffected (`/api/health` returned `db: connected` after the change)
 - Docs sync (2026-10-04): reconciled this file and the section notes with the current project knowledge reference; added Section 14 (post-Section 5 updates, limitations, remaining activities)
 - Supabase check (2026-10-04): migration 010 confirmed applied; RLS disabled on all public tables recorded as an open security item
@@ -50,7 +51,7 @@ This file is the **single source of truth** for the project's state, architectur
 **Working title:** Integrating Analytical AI with Point-of-Sale Systems for Small Businesses
 **Type:** BSIT capstone project
 
-**Rationale:** Most small/micro retail businesses (clothing, cosmetics, vape shops, etc.) use basic POS systems that only record transactions and track inventory — no analytics on customer preference or why products sell. Owners rely on guesswork. Larger retailers already use AI-integrated POS for demand prediction and dynamic pricing, but these tools are out of reach for small businesses due to cost and technical overhead. General-purpose LLMs (Gemini, Claude) have lowered the technical barrier to AI-driven analysis, but raw LLM recommendations carry risk of being statistically baseless since LLMs don't perform rigorous testing. This project combines an LLM (pattern-finding) with a dedicated Python statistical validation layer (hypothesis testing) so recommendations are evidence-backed before reaching the owner.
+**Rationale:** Most small/micro retail businesses (clothing, cosmetics, vape shops, etc.) use basic POS systems that only record transactions and track inventory — no analytics on customer preference or why products sell. Owners rely on guesswork. Larger retailers already use AI-integrated POS for demand prediction and dynamic pricing, but these tools are out of reach for small businesses due to cost and technical overhead. General-purpose LLMs (Large Language Models) such as Gemini have lowered the technical barrier to AI-driven analysis, but raw LLM recommendations carry risk of being statistically baseless since LLMs don't perform rigorous testing. This project combines an LLM (pattern-finding) with a dedicated Python statistical validation layer (hypothesis testing) so recommendations are evidence-backed before reaching the owner.
 
 **Target beneficiaries:** Sole proprietors and micro/small retail businesses (originally scoped to RTW/clothing stores, now piloting with a vape shop and cosmetic store as additional tenants) — plus their customers (better-matched products) and future researchers (replicable low-cost framework for AI + statistical validation in small business tools).
 
@@ -249,7 +250,7 @@ When resuming work in a new session or handing off to a different developer, **t
 
 Also: after finishing each section, **update `PROJECT_CONTEXT.md`** (this file) — mark the section's status as DONE, append its file list to the relevant section above, and move the roadmap forward. Keep this file as the single source of truth for the whole project's state.
 
-**Documentation tone (committed files only):** write `PROJECT_CONTEXT.md` and every `SECTION_N_NOTES.md` in neutral **developer** language. Do not mention Cursor, Claude, Copilot, Anysphere, or similar tooling in files that will be pushed to GitHub. Refer to future contributors as "developer" or "the next developer."
+**Documentation tone (committed files only):** write `PROJECT_CONTEXT.md` and every `SECTION_N_NOTES.md` in neutral **developer** language. Do not name any coding assistant, AI tool, or editor vendor in files that will be pushed to GitHub. Refer to future contributors as "developer" or "the next developer."
 
 ## 11. Working Instructions for Developers
 
@@ -326,9 +327,9 @@ Verify with `git log -1 --format="%an <%ae>"` before pushing.
 
 ### What must never appear in Git history or on GitHub
 
-- `Co-authored-by:` trailers (or any trailer) naming any AI assistant, coding agent, or editor vendor (Cursor, Anysphere, Claude, Anthropic, Copilot, Windsurf, Codeium, Aider, ChatGPT, etc.)
+- `Co-authored-by:` trailers (or any trailer) naming any AI assistant, coding agent, or editor vendor
 - Author or committer fields set to an AI tool or vendor identity
-- Commit messages that say "AI-generated", "written by Cursor", "assisted by…", etc.
+- Commit messages that say "AI-generated", "assisted by…", or that name the tool used
 - Pushed files that reveal which AI/editor tool was used (hidden tool folders, tool-specific config files, vendor watermarks in settings)
 - Secrets: `.env`, `.env.local`, API keys, database passwords, JWT secrets
 
@@ -338,24 +339,12 @@ Write commit messages like a normal developer would — short, factual, focused 
 
 **Rule of thumb:** if a file or folder exists only because an AI coding assistant or vendor IDE plugin created it, it must **not** be committed. When you encounter a new tool during development, add its local artifacts to `.gitignore` before pushing.
 
-**Hidden tool folders** (non-exhaustive — extend as needed):
-
-| Pattern | Typical source |
-|---|---|
-| `.cursor/` | Cursor |
-| `.claude/` | Claude Code |
-| `.windsurf/` | Windsurf |
-| `.aider*` | Aider |
-| `.continue/` | Continue |
-| `.codeium/` | Codeium |
-| `.copilot/` | GitHub Copilot local state |
-
-**Tool-specific root files** (also in `.gitignore`): `.cursorrules`, `.claudeignore`, `.windsurfrules`, `copilot-instructions.md`, and similar vendor-named instruction files.
+**Hidden tool folders and tool-specific root files:** the patterns are listed in `.gitignore` under "Editor / AI tooling" (non-exhaustive — extend that list as needed). This covers hidden local-state folders created by coding assistants and editor plugins, and vendor-named instruction or rules files at the repo root.
 
 **Other exclusions:**
 
 - **`.env` / `.env.local`** — already ignored; never force-add them.
-- **`.vscode/` / `.idea/`** — if committed, strip any settings referencing AI/editor vendors (`cursor`, `anysphere`, `claude`, `anthropic`, `copilot`, `windsurf`, `codeium`, `aider`, etc.) unless removal breaks legitimate shared project settings. When in doubt, add the whole folder to `.gitignore` instead of committing editor-specific files.
+- **`.vscode/` / `.idea/`** — if committed, strip any settings that reference an AI assistant or editor vendor unless removal breaks legitimate shared project settings. When in doubt, add the whole folder to `.gitignore` instead of committing editor-specific files.
 
 **Before every commit:** run `git status` and inspect anything unfamiliar (especially dot-folders and dot-files). If it looks tool-generated, ignore it — do not `-f` force-add.
 
@@ -371,7 +360,7 @@ When you finish work and update handoff docs:
 
 - [ ] Local `user.name` / `user.email` set to owner identity
 - [ ] No AI/tool names in commit message or trailers
-- [ ] All AI/tool folders and watermark files in `.gitignore` and not staged (`.cursor/`, `.claude/`, etc.)
+- [ ] All AI/tool folders and watermark files in `.gitignore` and not staged (see the "Editor / AI tooling" block in `.gitignore`)
 - [ ] No secrets or `.env*` files staged
 - [ ] `.vscode/` / `.idea/` cleaned of AI/editor vendor references (or not committed)
 - [ ] `git status` reviewed — no unfamiliar dot-folders or tool config files staged
