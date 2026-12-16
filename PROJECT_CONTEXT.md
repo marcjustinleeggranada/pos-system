@@ -6,7 +6,7 @@ This file is the **single source of truth** for the project's state, architectur
 
 ## Current session state
 
-**Last updated:** 2026-10-04
+**Last updated:** 2026-12-16
 
 | Field | Value |
 |---|---|
@@ -18,6 +18,7 @@ This file is the **single source of truth** for the project's state, architectur
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
+- Row Level Security (2026-12-16): enabled on all 7 public tables through migration `enable_rls_on_public_pos_tables`, with no policies. The `anon` and `authenticated` roles now read 0 rows and cannot write. `pos-web` connects as `postgres`, which bypasses RLS, so the app is unaffected (`/api/health` returned `db: connected` after the change)
 - Docs sync (2026-10-04): reconciled this file and the section notes with the current project knowledge reference; added Section 14 (post-Section 5 updates, limitations, remaining activities)
 - Supabase check (2026-10-04): migration 010 confirmed applied; RLS disabled on all public tables recorded as an open security item
 - Render auto-deploy on push to `main` confirmed by owner; session state, Section 13 reminder and checklist updated to match
@@ -28,7 +29,6 @@ This file is the **single source of truth** for the project's state, architectur
 - Product costs + demo sales reset (`fa60408`); Insights UX scroll/banner (`54dea36`)
 
 **In progress / owner actions:**
-- Decide on Row Level Security: all 7 public tables have RLS disabled as of 2026-10-04 (see Section 14). Check which database role `DATABASE_URL` connects as before enabling it; no role named `pos_user` exists in the Supabase project, and enabling RLS without policies blocks any role that does not bypass it.
 - Confirm the latest `main` deploy of `pos-web` finished successfully in the Render dashboard (auto-deploy is on)
 - `VALIDATION_SERVICE_URL` = `https://pos-validation.onrender.com` on pos-web (full public URL, not an internal hostname)
 - Wake pos-validation via `/health` before first analysis if cold
@@ -406,7 +406,7 @@ When you finish work and update handoff docs:
 - No A/B test or controlled experiment is built into the system.
 - Only two pilot stores are configured (vape, cosmetics). The originally scoped RTW/clothing use case is not piloted.
 - Not claimed: proven revenue increase, randomized controlled trial, production security audit, or comparison against commercial AI-POS products.
-- Row Level Security is disabled on all 7 public tables (`stores`, `users`, `products`, `transactions`, `transaction_items`, `inventory_logs`, `vape_product_lines`) as of 2026-10-04. Tenant isolation currently relies only on server-side `store_id` filtering. If the Supabase Data API is enabled, anyone holding the project's public anon key could read or modify these tables directly, including `users.password_hash`. Not yet remediated.
+- Row Level Security is enabled on all 7 public tables (`stores`, `users`, `products`, `transactions`, `transaction_items`, `inventory_logs`, `vape_product_lines`) since 2026-12-16, with no policies, so the public anon key can no longer read or modify them through the Supabase Data API. Tenant isolation between stores still relies only on server-side `store_id` filtering, because the app connects as `postgres`, which bypasses RLS.
 
 ### Status of activities without a dedicated code section
 
