@@ -314,13 +314,13 @@ Every commit pushed to GitHub must appear as the repository owner only:
 | Field | Value |
 |---|---|
 | **Name** | Marc Justin Lee G. Granada |
-| **Email** | granadam96@gmail.com |
+| **Email** | granadamarc96@gmail.com |
 
 Before the first commit in a session, set **local** repo config (do not change global git config unless the owner asks):
 
 ```bash
 git config user.name "Marc Justin Lee G. Granada"
-git config user.email "granadam96@gmail.com"
+git config user.email "granadamarc96@gmail.com"
 ```
 
 Verify with `git log -1 --format="%an <%ae>"` before pushing.
