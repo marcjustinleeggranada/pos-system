@@ -13,12 +13,13 @@ This file is the **single source of truth** for the project's state, architectur
 | **Branch** | `main` |
 | **Repo** | `marcjustinleeggranada/pos-system` |
 | **Deployment** | Render: `pos-web` + `pos-validation` (free tier). Vercel abandoned. |
-| **Database** | Supabase `rfkoerdkpgyzoyzrmbxa` (ap-southeast-1) |
+| **Database** | Supabase project `pos-system` (ap-southeast-1) |
 | **Render redeploy** | Automatic on push to `main` (confirmed by owner) |
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
 - Docs (2026-12-18): added a client-facing `README.md` (what the system does, stack, how to run it)
+- Docs (2026-12-18): removed the Supabase project id and live pos-validation URL from this file and Section 5 notes, since the repo is public. Find both in the Supabase and Render dashboards
 - Docs (2026-12-16): Sections 1, 10 and 12 reworded to name no coding assistant or editor vendor; the tool-folder patterns now live only in `.gitignore`
 - Row Level Security (2026-12-16): enabled on all 7 public tables through migration `enable_rls_on_public_pos_tables`, with no policies. The `anon` and `authenticated` roles now read 0 rows and cannot write. `pos-web` connects as `postgres`, which bypasses RLS, so the app is unaffected (`/api/health` returned `db: connected` after the change)
 - Docs sync (2026-10-04): reconciled this file and the section notes with the current project knowledge reference; added Section 14 (post-Section 5 updates, limitations, remaining activities)
@@ -32,14 +33,14 @@ This file is the **single source of truth** for the project's state, architectur
 
 **In progress / owner actions:**
 - Confirm the latest `main` deploy of `pos-web` finished successfully in the Render dashboard (auto-deploy is on)
-- `VALIDATION_SERVICE_URL` = `https://pos-validation.onrender.com` on pos-web (full public URL, not an internal hostname)
+- `VALIDATION_SERVICE_URL` = pos-validation's public URL from the Render dashboard, set on pos-web (full public URL, not an internal hostname)
 - Wake pos-validation via `/health` before first analysis if cold
 - Pilot testing is in progress; evaluation (with/without AI comparison) and client handover docs are still pending (see Section 14)
 
 **Known issues:**
 - Gemini free tier can return high-demand errors — wait and retry
 - Analysis takes 30–60s on Render free tier; keep page open
-- pos-validation 502 on cold start — wake `https://pos-validation.onrender.com/health` first; client now retries
+- pos-validation 502 on cold start — open pos-validation's `/health` first; client now retries
 
 **Next task:** Pilot-test sales flow on mobile once the latest Render deploy has finished.
 
@@ -134,7 +135,7 @@ Build on top of Section 1. Do not modify Section 1 files.
 
 **Supabase remote DB (live):**
 - Project name: `pos-system`
-- Project ref / id: `rfkoerdkpgyzoyzrmbxa`
+- Project ref / id: see the Supabase dashboard (project `pos-system`)
 - Region: `ap-southeast-1`
 - Migrations applied: `001_auth_schema`, `002_pos_schema`
 - Seeded stores: id 1 = Vape Shop, id 2 = Cosmetic Store
@@ -224,7 +225,7 @@ Built on Sections 1–2 without modifying their API files.
 
 ## 9. Section 5 — Deployment (DONE)
 
-**Supabase Postgres** is already live (`pos-system`, ref `rfkoerdkpgyzoyzrmbxa`).
+**Supabase Postgres** is already live (`pos-system`).
 
 **Deployment configs added:**
 - `render.yaml` — Blueprint for **pos-web** (Next.js) + **pos-validation** (Docker/gunicorn) on Render free tier

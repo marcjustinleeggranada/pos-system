@@ -46,7 +46,7 @@ Browser → Render pos-web (Next.js) → Supabase Postgres
 ## Assumptions
 
 - **Render free tier** hosts both services; cold starts (~30–60s) after idle are acceptable for capstone demo.
-- **Supabase** project `pos-system` (`rfkoerdkpgyzoyzrmbxa`, `ap-southeast-1`) remains the database — use the **pooler** connection string on Render.
+- **Supabase** project `pos-system` (`ap-southeast-1`) remains the database — use the **pooler** connection string on Render.
 - Migrations `001`–`010` have been applied remotely (`010_vape_lines_and_descriptions.sql` verified applied on 2026-10-04).
 - Test accounts:
   - Vape: `owner@vape.com` / `password123` (store 1)
@@ -86,12 +86,12 @@ Follow Section 12 in `PROJECT_CONTEXT.md` for commit identity and hygiene rules.
 
 If Insights shows `Validation service unreachable at https://pos-validation`:
 
-1. Render dashboard → **pos-validation** → copy the public URL at the top (e.g. `https://pos-validation-frt6.onrender.com`).
+1. Render dashboard → **pos-validation** → copy the public URL at the top (e.g. `https://pos-validation-xxxx.onrender.com`).
 2. Render dashboard → **pos-web** → **Environment** → set `VALIDATION_SERVICE_URL` to that full URL → Save.
 3. **Manual Deploy** pos-web.
 4. Open `https://<pos-validation-url>/health` in a browser once to wake the service (free tier cold start).
 
-**"Validation service error (502)" on Insights:** pos-validation is asleep or still starting. Open `https://pos-validation.onrender.com/health`, wait for `{"status":"ok"}`, then run analysis again. pos-web now retries 502/503 automatically and pings `/health` first.
+**"Validation service error (502)" on Insights:** pos-validation is asleep or still starting. Open pos-validation's `/health` URL, wait for `{"status":"ok"}`, then run analysis again. pos-web now retries 502/503 automatically and pings `/health` first.
 
 5. Click **Apply** and wait for both services to finish building (first build ~5–10 min).
 6. Open the **pos-web** URL from the Render dashboard → log in → test `/insights`.
