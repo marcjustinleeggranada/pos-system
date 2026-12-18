@@ -6,7 +6,7 @@ This file is the **single source of truth** for the project's state, architectur
 
 ## Current session state
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-18
 
 | Field | Value |
 |---|---|
@@ -18,6 +18,7 @@ This file is the **single source of truth** for the project's state, architectur
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
+- Docs (2026-12-18): added a client-facing `README.md` (what the system does, stack, how to run it)
 - Docs (2026-12-16): Sections 1, 10 and 12 reworded to name no coding assistant or editor vendor; the tool-folder patterns now live only in `.gitignore`
 - Row Level Security (2026-12-16): enabled on all 7 public tables through migration `enable_rls_on_public_pos_tables`, with no policies. The `anon` and `authenticated` roles now read 0 rows and cannot write. `pos-web` connects as `postgres`, which bypasses RLS, so the app is unaffected (`/api/health` returned `db: connected` after the change)
 - Docs sync (2026-10-04): reconciled this file and the section notes with the current project knowledge reference; added Section 14 (post-Section 5 updates, limitations, remaining activities)
