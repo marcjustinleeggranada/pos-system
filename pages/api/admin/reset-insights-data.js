@@ -25,4 +25,7 @@ async function handler(req, res) {
   }
 }
 
+// Vercel stops a function after this many seconds (Hobby plan maximum is 300).
+export const config = { maxDuration: 120 };
+
 export default requireAuth(handler);
