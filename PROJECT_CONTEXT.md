@@ -18,7 +18,7 @@ This file is the **single source of truth** for the project's state, architectur
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
-- Vercel (2026-12-20): root `vercel.json` (region `sin1`, next to the Supabase database); `export const config = { maxDuration }` on the recommendation run (300 s) and the two admin data routes (120 s); `lib/db.js` keeps 3 connections per function copy on Vercel and 10 elsewhere. `validation-service/` has its own `vercel.json` and `api/index.py` (Flask as one Python function); unused pandas and statsmodels removed from its requirements. `npm run build` passes. Render stays live until the Vercel copies are tested
+- Vercel (2026-12-20): root `vercel.json` (region `sin1`, next to the Supabase database); `export const config = { maxDuration }` on the recommendation run (300 s) and the two admin data routes (120 s); `lib/db.js` keeps 3 connections per function copy on Vercel and 10 elsewhere. `validation-service/` has its own `vercel.json` (region only; Vercel's Flask preset runs `app.py`); unused pandas and statsmodels removed from its requirements. `npm run build` passes. Render stays live until the Vercel copies are tested
 - Docs (2026-12-18): added a client-facing `README.md` (what the system does, stack, how to run it)
 - Docs (2026-12-18): removed the Supabase project id and live pos-validation URL from this file and Section 5 notes, since the repo is public. Find both in the Supabase and Render dashboards
 - Docs (2026-12-16): Sections 1, 10 and 12 reworded to name no coding assistant or editor vendor; the tool-folder patterns now live only in `.gitignore`
@@ -33,7 +33,7 @@ This file is the **single source of truth** for the project's state, architectur
 - Product costs + demo sales reset (`fa60408`); Insights UX scroll/banner (`54dea36`)
 
 **In progress / owner actions:**
-- Vercel: import this repo twice, once for `pos-web` (Root Directory empty, Next.js preset; DATABASE_URL as the Supabase Session pooler address, JWT_SECRET, GEMINI_API_KEY, VALIDATION_SERVICE_URL) and once for the validator (Root Directory `validation-service`, preset Other), then test before turning off the Render services
+- Vercel: import this repo twice, once for `pos-web` (Root Directory empty, Next.js preset; DATABASE_URL as the Supabase Session pooler address, JWT_SECRET, GEMINI_API_KEY, VALIDATION_SERVICE_URL) and once for the validator (Root Directory `validation-service`, preset Flask), or point VALIDATION_SERVICE_URL at the shared pos-validator project made from pos-validation-site, then test before turning off the Render services
 - Confirm the latest `main` deploy of `pos-web` finished successfully in the Render dashboard (auto-deploy is on)
 - `VALIDATION_SERVICE_URL` = pos-validation's public URL from the Render dashboard, set on pos-web (full public URL, not an internal hostname)
 - Wake pos-validation via `/health` before first analysis if cold
