@@ -12,12 +12,13 @@ This file is the **single source of truth** for the project's state, architectur
 |---|---|
 | **Branch** | `main` |
 | **Repo** | `marcjustinleeggranada/pos-system` |
-| **Deployment** | Render: `pos-web` + `pos-validation` (free tier), still live. Moving to Vercel Hobby (configs pushed 2026-12-20, projects not linked yet). |
+| **Deployment** | Vercel Hobby: `pos-web` (Next.js) and the shared `pos-validator` project (from pos-validation-site). Render `pos-web` and `pos-validation` suspended 2026-12-21. |
 | **Database** | Supabase project `pos-system` (ap-southeast-1) |
 | **Render redeploy** | Automatic on push to `main` (confirmed by owner) |
 | **Migration 010** | Applied (verified against Supabase on 2026-10-04: `vape_product_lines` exists with 3 seeded store 1 lines, `products.description` exists) |
 
 **Recently completed:**
+- Validator fix (2026-12-21): a Love, Nam run crashed the whole batch with int() on a missing product id (null productId, productIds or pair ids from sale items without a product). `validator.py` now reads ids and counts through `_as_int`, fails a bad recommendation on its own with test `invalid_input`, and keeps checking the rest. Render copies of pos-web, pos-validation and pos-validation-validator suspended the same day; Vercel serves them (pos-web-xi, pos-validator).
 - Vercel (2026-12-20): root `vercel.json` (region `sin1`, next to the Supabase database); `export const config = { maxDuration }` on the recommendation run (300 s) and the two admin data routes (120 s); `lib/db.js` keeps 3 connections per function copy on Vercel and 10 elsewhere. `validation-service/` has its own `vercel.json` (region only; Vercel's Flask preset runs `app.py`); unused pandas and statsmodels removed from its requirements. `npm run build` passes. Render stays live until the Vercel copies are tested
 - Docs (2026-12-18): added a client-facing `README.md` (what the system does, stack, how to run it)
 - Docs (2026-12-18): removed the Supabase project id and live pos-validation URL from this file and Section 5 notes, since the repo is public. Find both in the Supabase and Render dashboards

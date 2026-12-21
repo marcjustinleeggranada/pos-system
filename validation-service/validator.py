@@ -29,9 +29,22 @@ def _result(rec_id: str, passed: bool, test: str, p_value: float | None, message
     }
 
 
+def _as_int(value: Any) -> int | None:
+    """Return value as an int, or None when it is missing or not a number."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        try:
+            return int(float(value))
+        except (TypeError, ValueError):
+            return None
+
+
 def _daily_units(product_daily_sales: dict, product_id: int) -> list[int]:
-    series = product_daily_sales.get(str(product_id), [])
-    return [int(point.get("units", 0)) for point in series]
+    series = product_daily_sales.get(str(product_id), []) or []
+    return [_as_int(point.get("units")) or 0 for point in series if isinstance(point, dict)]
 
 
 def validate_trend(rec_id: str, product_id: int, product_daily_sales: dict, direction: str) -> dict[str, Any]:
@@ -81,12 +94,15 @@ def validate_bundle(rec_id: str, product_ids: list, co_purchase_pairs: list) -> 
     if not product_ids or len(product_ids) != 2:
         return _result(rec_id, False, "invalid_input", None, "Bundle recommendations require exactly two productIds.")
 
-    a_id, b_id = sorted([int(product_ids[0]), int(product_ids[1])])
+    ids = [_as_int(product_ids[0]), _as_int(product_ids[1])]
+    if None in ids:
+        return _result(rec_id, False, "invalid_input", None, "Bundle productIds must be numbers.")
+    a_id, b_id = sorted(ids)
     pair = next(
         (
             p
             for p in co_purchase_pairs
-            if int(p.get("productAId")) == a_id and int(p.get("productBId")) == b_id
+            if _as_int(p.get("productAId")) == a_id and _as_int(p.get("productBId")) == b_id
         ),
         None,
     )
@@ -94,7 +110,7 @@ def validate_bundle(rec_id: str, product_ids: list, co_purchase_pairs: list) -> 
     if not pair:
         return _result(rec_id, False, "co_purchase", None, "Products were not purchased together in recorded sales.")
 
-    pair_count = int(pair.get("pairCount", 0))
+    pair_count = _as_int(pair.get("pairCount")) or 0
     if pair_count < MIN_PAIR_COUNT:
         return _result(
             rec_id,
@@ -104,7 +120,7 @@ def validate_bundle(rec_id: str, product_ids: list, co_purchase_pairs: list) -> 
             f"Co-purchase count {pair_count} is below minimum {MIN_PAIR_COUNT}.",
         )
 
-    total_pairs = sum(int(p.get("pairCount", 0)) for p in co_purchase_pairs) or 1
+    total_pairs = sum(_as_int(p.get("pairCount")) or 0 for p in co_purchase_pairs) or 1
     expected = max(pair_count / total_pairs, 0.01)
 
     observed = np.array([[pair_count, max(total_pairs - pair_count, 1)], [1, max(total_pairs - 1, 1)]])
@@ -137,15 +153,15 @@ def validate_recommendation(rec: dict, payload: dict) -> dict[str, Any]:
 
     if rec_type in ("restock", "promote"):
         product_id = rec.get("productId")
-        if product_id is None:
-            return _result(rec_id, False, "invalid_input", None, "Missing productId.")
-        return validate_trend(rec_id, int(product_id), product_daily_sales, "increase")
+        if _as_int(product_id) is None:
+            return _result(rec_id, False, "invalid_input", None, "Missing or non-numeric productId.")
+        return validate_trend(rec_id, _as_int(product_id), product_daily_sales, "increase")
 
     if rec_type == "discontinue":
         product_id = rec.get("productId")
-        if product_id is None:
-            return _result(rec_id, False, "invalid_input", None, "Missing productId.")
-        return validate_trend(rec_id, int(product_id), product_daily_sales, "decrease")
+        if _as_int(product_id) is None:
+            return _result(rec_id, False, "invalid_input", None, "Missing or non-numeric productId.")
+        return validate_trend(rec_id, _as_int(product_id), product_daily_sales, "decrease")
 
     if rec_type == "bundle":
         return validate_bundle(rec_id, rec.get("productIds") or [], co_purchase_pairs)
@@ -155,7 +171,14 @@ def validate_recommendation(rec: dict, payload: dict) -> dict[str, Any]:
 
 def validate_recommendations(payload: dict) -> dict[str, Any]:
     recommendations = payload.get("recommendations", [])
-    results = [validate_recommendation(rec, payload) for rec in recommendations]
+    results = []
+    for rec in recommendations:
+        # One malformed recommendation fails on its own instead of failing the whole batch.
+        try:
+            results.append(validate_recommendation(rec if isinstance(rec, dict) else {}, payload))
+        except Exception as exc:  # noqa: BLE001
+            rec_id = rec.get("id", "unknown") if isinstance(rec, dict) else "unknown"
+            results.append(_result(rec_id, False, "invalid_input", None, f"Could not check this recommendation: {exc}"))
     return {
         "results": results,
         "passedCount": sum(1 for r in results if r["passed"]),
