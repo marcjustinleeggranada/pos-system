@@ -1,5 +1,7 @@
 import requireAuth from '../../../middleware/requireAuth';
 
+const { isBakeryStore } = require('../../../lib/bakerySync');
+
 const { resetInsightsData } = require('../../../lib/resetInsightsData');
 
 async function handler(req, res) {
@@ -10,6 +12,12 @@ async function handler(req, res) {
 
   if (req.role !== 'owner') {
     return res.status(403).json({ error: 'Owner access required' });
+  }
+
+  if (isBakeryStore(req.storeId)) {
+    return res.status(400).json({
+      error: "Love, Nam's sales are copied from its own shop, so the demo data tools are off for this store.",
+    });
   }
 
   try {

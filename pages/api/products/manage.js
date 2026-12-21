@@ -9,12 +9,14 @@ const {
   getVapeLinesForStore,
   buildVapeLineMap,
 } = require('../../../lib/vapeLines');
+const { syncBakeryStoreQuietly } = require('../../../lib/bakerySync');
 
 const PRODUCT_COLUMNS = `id, store_id, name, sku, category, subcategory, vape_line, flavor, description, price, cost, stock_quantity, is_active, created_at, updated_at`;
 
 async function handler(req, res) {
   if (req.method === 'GET') {
     try {
+      await syncBakeryStoreQuietly(req.storeId);
       const result = await pool.query(
         `SELECT ${PRODUCT_COLUMNS}
          FROM products

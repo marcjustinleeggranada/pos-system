@@ -1,6 +1,8 @@
 import requireAuth from '../../../middleware/requireAuth';
 import pool from '../../../lib/db';
 
+const { syncBakeryStoreQuietly } = require('../../../lib/bakerySync');
+
 function formatTransaction(row, itemsByTx) {
   return {
     id: row.id,
@@ -24,6 +26,7 @@ async function handler(req, res) {
   const offset = (page - 1) * limit;
 
   try {
+    await syncBakeryStoreQuietly(req.storeId);
     const countResult = await pool.query(
       'SELECT COUNT(*)::int AS total FROM transactions WHERE store_id = $1',
       [req.storeId]

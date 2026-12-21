@@ -1,6 +1,7 @@
 import requireAuth from '../../../middleware/requireAuth';
 
 const { getStoreAnalytics } = require('../../../lib/analytics');
+const { syncBakeryStoreQuietly } = require('../../../lib/bakerySync');
 
 async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -9,6 +10,7 @@ async function handler(req, res) {
   }
 
   try {
+    await syncBakeryStoreQuietly(req.storeId);
     const analytics = await getStoreAnalytics(req.storeId);
     return res.status(200).json({
       summary: {

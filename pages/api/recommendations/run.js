@@ -1,6 +1,7 @@
 import requireAuth from '../../../middleware/requireAuth';
 
 const { runRefinementLoop } = require('../../../lib/refinementLoop');
+const { syncBakeryStore } = require('../../../lib/bakerySync');
 
 function mapRecommendationError(err) {
   const message = err.message || 'Internal server error';
@@ -51,6 +52,8 @@ async function handler(req, res) {
   }
 
   try {
+    // Love, Nam: copy in its latest sales first, so the analysis uses them.
+    await syncBakeryStore(req.storeId, { force: true });
     const result = await runRefinementLoop(req.storeId);
     return res.status(200).json({
       validatedRecommendations: result.validatedRecommendations ?? [],
