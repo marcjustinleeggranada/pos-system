@@ -6,7 +6,7 @@ This file is the **single source of truth** for the project's state, architectur
 
 ## Current session state
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 
 | Field | Value |
 |---|---|
@@ -19,6 +19,7 @@ This file is the **single source of truth** for the project's state, architectur
 
 **Recently completed:**
 - Love, Nam as store 3 (2026-12-21): migration 011 (`sql/011_love_nam_store.sql`, applied to Supabase) adds `external_ref` to `products` and `transactions`, store 3 "Love, Nam" and its owner login `owner@lovenam.com` (password set by the owner). `lib/bakerySync.js` reads the bakery database's read-only view `validation_sales` through `BAKERY_DATABASE_URL` and copies its products and sales (statuses approved, preparing, ready, delivering, completed) into store 3. Copied sales are replaced on each sync; sales rung up here for store 3 (external_ref NULL) are kept. The sync runs before every Insights run and at most every 30 seconds when the Insights, Products, Sales or Transactions pages load. The bakery keeps no stock or costs, so stock shows as unknown in the analysis and profit stays blank. Demo data tools are off for store 3. Nothing is written to the bakery database
+- Love, Nam address cleanup (2026-12-23): `lib/bakerySync.js` trims spaces and a trailing full stop from `BAKERY_DATABASE_URL`, since a pasted address ending in `postgres.` asked for a database that does not exist
 - Love, Nam pooler fallback (2026-12-22): Supabase serves poolers on `aws-0-<region>` and `aws-1-<region>` hosts, and the bakery project is on `aws-1-ap-southeast-1`. If `BAKERY_DATABASE_URL` points at the other host, the pooler answers "tenant/user ... not found"; `lib/bakerySync.js` now retries once on the other host family and keeps that connection
 - Validator fix (2026-12-21): a Love, Nam run crashed the whole batch with int() on a missing product id (null productId, productIds or pair ids from sale items without a product). `validator.py` now reads ids and counts through `_as_int`, fails a bad recommendation on its own with test `invalid_input`, and keeps checking the rest. Render copies of pos-web, pos-validation and pos-validation-validator suspended the same day; Vercel serves them (pos-web-xi, pos-validator).
 - Vercel (2026-12-20): root `vercel.json` (region `sin1`, next to the Supabase database); `export const config = { maxDuration }` on the recommendation run (300 s) and the two admin data routes (120 s); `lib/db.js` keeps 3 connections per function copy on Vercel and 10 elsewhere. `validation-service/` has its own `vercel.json` (region only; Vercel's Flask preset runs `app.py`); unused pandas and statsmodels removed from its requirements. `npm run build` passes. Render stays live until the Vercel copies are tested
